@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SIAKAD SD Lite - Sistem Informasi Akademik Sekolah Dasar. Manajemen siswa, presensi, nilai, dan keuangan SPP.">
+  <title>SIAKAD SD Lite — Manajemen Sekolah Dasar</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" style="position:fixed;inset:0;background:var(--bg-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity 0.5s ease;">
+    <div style="font-size:3.5rem;margin-bottom:16px;animation:pulse 1.5s infinite;">🎓</div>
+    <h2 style="font-size:1.3rem;margin-bottom:8px;background:linear-gradient(135deg,#00d4aa,#00b4d8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">SIAKAD SD Lite</h2>
+    <p style="color:#9ba3b5;font-size:0.85rem;margin-bottom:24px;" id="loadingText">Menghubungkan ke database...</p>
+    <div style="width:200px;height:3px;background:#1c1f2e;border-radius:3px;overflow:hidden;">
+      <div style="width:60%;height:100%;background:linear-gradient(90deg,#00d4aa,#00b4d8);border-radius:3px;animation:shimmer 1.5s infinite;"></div>
+    </div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar Overlay (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🎓</div>
+        <div class="brand-text">
+          <h2>SIAKAD SD</h2>
+          <p>Manajemen Sekolah</p>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Menu Utama</div>
+          <div class="nav-item active" data-page="dashboard" onclick="App.navigate('dashboard')">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">Data Induk</div>
+          <div class="nav-item" data-page="siswa" onclick="App.navigate('siswa')">
+            <span class="nav-icon">👨‍🎓</span>
+            <span>Data Siswa</span>
+          </div>
+          <div class="nav-item" data-page="guru" onclick="App.navigate('guru')">
+            <span class="nav-icon">👩‍🏫</span>
+            <span>Data Guru</span>
+          </div>
+          <div class="nav-item" data-page="kelas" onclick="App.navigate('kelas')">
+            <span class="nav-icon">🏫</span>
+            <span>Data Kelas</span>
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">Akademik</div>
+          <div class="nav-item" data-page="presensi" onclick="App.navigate('presensi')">
+            <span class="nav-icon">📋</span>
+            <span>Presensi</span>
+          </div>
+          <div class="nav-item" data-page="nilai" onclick="App.navigate('nilai')">
+            <span class="nav-icon">📝</span>
+            <span>Nilai</span>
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">Keuangan</div>
+          <div class="nav-item" data-page="keuangan" onclick="App.navigate('keuangan')">
+            <span class="nav-icon">💰</span>
+            <span>SPP & Pembayaran</span>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="App.toggleSidebar()">☰</button>
+          <div class="header-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Cari siswa, guru, kelas..." id="globalSearch" oninput="App.globalSearch(this.value)">
+          </div>
+        </div>
+        <div class="header-right">
+          <div id="dbStatus" style="display:flex;align-items:center;gap:6px;font-size:0.75rem;padding:4px 10px;border-radius:20px;background:rgba(0,212,170,0.08);border:1px solid rgba(0,212,170,0.2);">
+            <span id="dbStatusDot" style="width:7px;height:7px;border-radius:50%;background:#00d4aa;"></span>
+            <span id="dbStatusText" style="color:#00d4aa;">Supabase</span>
+          </div>
+          <div class="header-date" id="headerDate"></div>
+          <div class="header-user" id="headerUser" onclick="App.toggleUserDropdown(event)">
+            <div class="user-avatar" id="userAvatar">AD</div>
+            <div class="user-info">
+              <span class="user-name" id="userName">Admin TU</span>
+              <span class="user-role" id="userRole">Administrator</span>
+            </div>
+            <div class="user-dropdown" id="userDropdown">
+              <div class="user-dropdown-header">
+                <div class="dropdown-name" id="dropdownName">Admin TU</div>
+                <div class="dropdown-role" id="dropdownRole">Administrator</div>
+              </div>
+              <button class="user-dropdown-item" onclick="AuthModule.openChangePasswordModal()">
+                🔐 Ubah Password
+              </button>
+              <div class="user-dropdown-divider"></div>
+              <button class="user-dropdown-item danger" onclick="App.handleLogout()">
+                🚪 Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Content -->
+      <div class="page-content" id="pageContent">
+        <!-- Content will be rendered dynamically -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Modal Container -->
+  <div class="modal-overlay" id="modalOverlay" onclick="App.closeModal(event)">
+    <div class="modal" id="modalContent">
+      <!-- Modal content rendered dynamically -->
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/siswa.js"></script>
+  <script src="js/guru.js"></script>
+  <script src="js/kelas.js"></script>
+  <script src="js/presensi.js"></script>
+  <script src="js/nilai.js"></script>
+  <script src="js/keuangan.js"></script>
+</body>
+</html>
